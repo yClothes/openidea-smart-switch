@@ -1,0 +1,112 @@
+id = "yclothes.smart-switch"
+name = "Smart Switch"
+version = "0.2.0"
+description = "根据光标所在上下文（代码区、注释、文档注释、字符串、Vim 模式）自动切换中英文输入法，并提供状态栏指示、光标行尾彩色内联提示、可视化调色板弹窗与悬浮气泡。"
+authors = ["Clothes"]
+homepage = "https://github.com/yClothes/openidea-smart-switch"
+license = "MIT"
+change-notes = "0.2.0 — 正式更名为 Smart Switch（yclothes.smart-switch），加固前台进程隔离与参数校验，完善权限说明与开源构建配置。"
+categories = ["tools"]
+engines.openidea = "^1.18"
+wasm = "dist/plugin.wasm"
+activation = [
+    "on-event:caret-moved",
+    "on-event:editor-focused",
+    "on-event:document-changed",
+    "on-event:input-mode-changed",
+    "on-event:settings-changed",
+    "on-command:*"
+]
+
+[capabilities]
+required = [
+    "events",
+    "events.input",
+    "editor.read",
+    "project.read",
+    "storage",
+    "process:smart-switch-helper"
+]
+
+[[contributes.commands]]
+id = "toggle"
+title = "Smart Switch: 开启/暂停自动切换"
+category = "Smart Switch"
+
+[[contributes.commands]]
+id = "switch-en"
+title = "Smart Switch: 手动切换为英文"
+category = "Smart Switch"
+
+[[contributes.commands]]
+id = "switch-zh"
+title = "Smart Switch: 手动切换为中文"
+category = "Smart Switch"
+
+[[contributes.commands]]
+id = "status"
+title = "Smart Switch: 查看当前状态"
+category = "Smart Switch"
+
+[[contributes.commands]]
+id = "open-palette"
+title = "Smart Switch: 打开调色板"
+category = "Smart Switch"
+
+[[contributes.commands]]
+id = "restart-helper"
+title = "Smart Switch: 重启输入法助手"
+category = "Smart Switch"
+
+[[contributes.statusBar]]
+id = "state"
+text = "EN"
+tooltip = "Smart Switch 智能输入法切换（点击开启/暂停）"
+command = "toggle"
+align = "right"
+priority = 200
+
+[[contributes.overlays]]
+id = "bubble"
+web = "web/bubble.html"
+width = 240
+height = 52
+anchor = "top-right"
+interactive = false
+
+[[contributes.dialogs]]
+id = "palette"
+title = "Smart Switch 调色板"
+web = "web/palette.html"
+width = 480
+height = 310
+
+[contributes.settings]
+title = "Smart Switch 智能输入法"
+
+[[contributes.settings.pages]]
+id = "general"
+title = "常用设置"
+schema = "settings/general.json"
+
+[[contributes.settings.pages.actions]]
+title = "查看状态"
+command = "status"
+
+[[contributes.settings.pages.actions]]
+title = "重启输入法助手"
+command = "restart-helper"
+
+[[contributes.settings.pages]]
+id = "scenes"
+title = "场景与规则"
+schema = "settings/scenes.json"
+
+[[contributes.settings.pages]]
+id = "appearance"
+title = "外观配色"
+schema = "settings/appearance.json"
+
+[[contributes.settings.pages.actions]]
+title = "打开调色板…"
+command = "open-palette"

@@ -1,0 +1,13 @@
+[package]
+name = "smart-switch-helper"
+version = "0.2.0"
+edition = "2021"
+description = "Native Windows IMM32 IME switcher helper for Smart Switch (OpenIDEA plugin)"
+license = "MIT"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

@@ -1,0 +1,34 @@
+{
+  "properties": {
+    "chineseHintColor": {
+      "type": "string",
+      "title": "中文提示文字颜色",
+      "description": "OpenIDEA 行尾提示仅支持文字颜色（不支持背景色）。切换后立即生效。",
+      "group": "行尾提示配色",
+      "enum": [
+        "#ff5c5c",
+        "#ff7a45",
+        "#f6c343",
+        "#4fd18b",
+        "#5eaaff",
+        "#c084fc"
+      ],
+      "default": "#ff5c5c"
+    },
+    "englishHintColor": {
+      "type": "string",
+      "title": "英文提示文字颜色",
+      "description": "OpenIDEA 行尾提示仅支持文字颜色（不支持背景色）。切换后立即生效。",
+      "group": "行尾提示配色",
+      "enum": [
+        "#9aa3b2",
+        "#dcdcd9",
+        "#5eaaff",
+        "#4fd18b",
+        "#f6c343",
+        "#ff5c5c"
+      ],
+      "default": "#9aa3b2"
+    }
+  }
+}

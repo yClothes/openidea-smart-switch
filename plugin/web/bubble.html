@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: transparent;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    user-select: none;
+  }
+  #wrap {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 8px 12px 0 0;
+  }
+  #bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(38, 41, 47, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e6e8ec;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    white-space: nowrap;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  #bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.zh { background: #ef3b3b; box-shadow: 0 0 6px rgba(239, 59, 59, 0.6); }
+  .dot.en { background: #dcdcd9; }
+  .dot.caps { background: #f6e30e; }
+  .badge {
+    font-weight: 600;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="bubble">
+      <span id="dot" class="dot en"></span>
+      <span id="badge" class="badge">EN</span>
+      <span id="text">英文</span>
+    </div>
+  </div>
+<script>
+  const bubble = document.getElementById('bubble');
+  const dot = document.getElementById('dot');
+  const badge = document.getElementById('badge');
+  const text = document.getElementById('text');
+  let hideTimer = null;
+  let clearInlineTimer = null;
+
+  function showBubble(payload) {
+    if (!payload || !payload.label) return;
+    const mode = (payload.mode || 'EN').toLowerCase();
+    dot.className = 'dot ' + (mode === 'zh' ? 'zh' : mode === 'caps' ? 'caps' : 'en');
+    badge.textContent = mode === 'zh' ? '中' : mode === 'caps' ? 'CAPS' : 'EN';
+    text.textContent = payload.label;
+    bubble.classList.add('show');
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      bubble.classList.remove('show');
+    }, payload.durationMs || 3000);
+  }
+
+  function armClearInline(payload) {
+    if (clearInlineTimer) {
+      clearTimeout(clearInlineTimer);
+      clearInlineTimer = null;
+    }
+    const delayMs = payload.delayMs || 0;
+    const gen = payload.gen;
+    if (delayMs <= 0) return;
+    clearInlineTimer = setTimeout(() => {
+      clearInlineTimer = null;
+      if (window.openidea && typeof window.openidea.postMessage === 'function') {
+        window.openidea.postMessage(JSON.stringify({ op: 'clear-inline', gen }));
+      }
+    }, delayMs);
+  }
+
+  if (window.openidea && typeof window.openidea.onMessage === 'function') {
+    window.openidea.onMessage((msg) => {
+      try {
+        const data = typeof msg === 'string' ? JSON.parse(msg) : msg;
+        if (!data) return;
+        if (data.op === 'arm-clear') {
+          armClearInline(data);
+        } else if (data.op === 'cancel-clear') {
+          if (clearInlineTimer) {
+            clearTimeout(clearInlineTimer);
+            clearInlineTimer = null;
+          }
+        } else {
+          showBubble(data);
+        }
+      } catch (_) {}
+    });
+  }
+</script>
+</body>
+</html>

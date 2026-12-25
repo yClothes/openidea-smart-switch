@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    font-size: 13px;
+    color: #e6e8ec;
+    background: #1e1f22;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100vh;
+  }
+  .card {
+    background: #2b2d30;
+    border: 1px solid #3c3f44;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .preview {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #1e1f22;
+    border: 1px solid #3c3f44;
+  }
+  .picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="color"] {
+    width: 40px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: #ffffff; }
+  .hex {
+    font-family: monospace;
+    font-size: 12px;
+    color: #9aa3b2;
+    margin-left: auto;
+  }
+  .footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  button {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #43464b;
+    background: #393b40;
+    color: #e6e8ec;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:hover { background: #43464b; }
+  button.primary {
+    background: #3574f0;
+    border-color: #3574f0;
+    color: #ffffff;
+  }
+  button.primary:hover { background: #4682f5; }
+  .left { margin-right: auto; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <span class="title">中文提示颜色</span>
+      <span id="zhPreview" class="preview">中 · 注释切换为中文</span>
+    </div>
+    <div class="picker-row">
+      <input id="zhInput" type="color" value="#ff5c5c" />
+      <div id="zhSwatches" class="swatches"></div>
+      <span id="zhHex" class="hex">#ff5c5c</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="title">英文提示颜色</span>
+      <span id="enPreview" class="preview">EN · java文件默认切换为英文</span>
+    </div>
+    <div class="picker-row">
+      <input id="enInput" type="color" value="#9aa3b2" />
+      <div id="enSwatches" class="swatches"></div>
+      <span id="enHex" class="hex">#9aa3b2</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button id="resetBtn" class="left">恢复默认</button>
+    <button id="cancelBtn">取消</button>
+    <button id="saveBtn" class="primary">保存并生效</button>
+  </div>
+
+<script>
+  const PRESETS = ['#ff5c5c', '#ff7a45', '#f6c343', '#4fd18b', '#5eaaff', '#c084fc', '#9aa3b2', '#dcdcd9'];
+  let zhColor = '#ff5c5c';
+  let enColor = '#9aa3b2';
+
+  const zhInput = document.getElementById('zhInput');
+  const enInput = document.getElementById('enInput');
+  const zhPreview = document.getElementById('zhPreview');
+  const enPreview = document.getElementById('enPreview');
+  const zhHex = document.getElementById('zhHex');
+  const enHex = document.getElementById('enHex');
+  const zhSwatches = document.getElementById('zhSwatches');
+  const enSwatches = document.getElementById('enSwatches');
+
+  function send(obj) {
+    if (window.openidea && typeof window.openidea.postMessage === 'function') {
+      window.openidea.postMessage(JSON.stringify(obj));
+    }
+  }
+
+  function renderSwatches(container, active, onPick) {
+    container.innerHTML = '';
+    for (const c of PRESETS) {
+      const btn = document.createElement('div');
+      btn.className = 'swatch' + (c.toLowerCase() === active.toLowerCase() ? ' active' : '');
+      btn.style.background = c;
+      btn.title = c;
+      btn.onclick = () => onPick(c);
+      container.appendChild(btn);
+    }
+  }
+
+  function sync() {
+    zhInput.value = zhColor;
+    enInput.value = enColor;
+    zhPreview.style.color = zhColor;
+    enPreview.style.color = enColor;
+    zhHex.textContent = zhColor;
+    enHex.textContent = enColor;
+    renderSwatches(zhSwatches, zhColor, (c) => { zhColor = c; sync(); });
+    renderSwatches(enSwatches, enColor, (c) => { enColor = c; sync(); });
+  }
+
+  zhInput.addEventListener('input', () => { zhColor = zhInput.value; sync(); });
+  enInput.addEventListener('input', () => { enColor = enInput.value; sync(); });
+
+  document.getElementById('resetBtn').onclick = () => {
+    zhColor = '#ff5c5c';
+    enColor = '#9aa3b2';
+    sync();
+  };
+
+  document.getElementById('cancelBtn').onclick = () => {
+    if (window.openidea && window.openidea.dialog) window.openidea.dialog.close();
+  };
+
+  document.getElementById('saveBtn').onclick = () => {
+    send({ op: 'palette-save', zhColor, enColor });
+    if (window.openidea && window.openidea.dialog) window.openidea.dialog.close();
+  };
+
+  if (window.openidea && typeof window.openidea.onMessage === 'function') {
+    window.openidea.onMessage((msg) => {
+      try {
+        const data = typeof msg === 'string' ? JSON.parse(msg) : msg;
+        if (data && data.op === 'palette-state') {
+          if (data.zhColor) zhColor = data.zhColor;
+          if (data.enColor) enColor = data.enColor;
+          sync();
+        }
+      } catch (_) {}
+    });
+  }
+
+  sync();
+  send({ op: 'palette-init' });
+</script>
+</body>
+</html>

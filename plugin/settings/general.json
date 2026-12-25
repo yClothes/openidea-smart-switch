@@ -1,0 +1,54 @@
+{
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "title": "启用自动切换",
+      "description": "根据光标在代码区、注释、字符串和 Vim 模式中的位置自动切换中英文。",
+      "group": "基础控制",
+      "default": true
+    },
+    "vimIntegration": {
+      "type": "boolean",
+      "title": "Vim 模式联动",
+      "description": "进入 Vim Normal / Visual / Command 模式时自动切换为英文。",
+      "group": "基础控制",
+      "default": true
+    },
+    "showInlineLineHint": {
+      "type": "boolean",
+      "title": "光标行尾提示",
+      "description": "在当前光标所在行尾显示带颜色的输入法状态标签。",
+      "group": "提示与显示",
+      "default": true
+    },
+    "inlineHintOnlyOnChange": {
+      "type": "boolean",
+      "title": "仅在切换场景时显示",
+      "description": "关闭后提示会一直跟随当前光标所在行。",
+      "group": "提示与显示",
+      "default": true
+    },
+    "inlineHintStyle": {
+      "type": "string",
+      "title": "行尾提示样式",
+      "description": "full 显示完整文案（如 中 · 注释切换为中文），badge 仅显示 中 / EN。",
+      "group": "提示与显示",
+      "enum": ["full", "badge"],
+      "default": "full"
+    },
+    "hintDurationMs": {
+      "type": "integer",
+      "title": "自动隐藏时长 (ms)",
+      "description": "默认 3000 毫秒（3 秒）；设为 0 表示常驻不自动隐藏。",
+      "group": "提示与显示",
+      "default": 3000
+    },
+    "showBubbleTip": {
+      "type": "boolean",
+      "title": "同时显示右上角悬浮气泡",
+      "description": "不抢占焦点的悬浮提示，会按上方设置的时长精确淡出。",
+      "group": "提示与显示",
+      "default": false
+    }
+  }
+}

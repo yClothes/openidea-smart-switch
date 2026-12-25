@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "commentDefaultChinese": {
+      "type": "boolean",
+      "title": "注释默认中文",
+      "description": "注释内无英文或邻近中文时切换中文；仅当光标夹在两个英文字母之间时保持英文。",
+      "group": "语言场景规则",
+      "default": true
+    },
+    "stringDefaultChinese": {
+      "type": "boolean",
+      "title": "字符串默认中文",
+      "description": "SQL 字符串始终默认中文；开启后其他语言字符串也默认切换中文。",
+      "group": "语言场景规则",
+      "default": false
+    },
+    "tripleSlashWaitMs": {
+      "type": "integer",
+      "title": "C#/Rust /// 等待窗口 (ms)",
+      "description": "在空行敲击 // 后暂时保留英文，方便继续敲出第三个 / 形成文档注释。",
+      "group": "语言场景规则",
+      "default": 500
+    }
+  }
+}

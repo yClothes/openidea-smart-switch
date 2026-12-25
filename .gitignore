@@ -1,0 +1,6 @@
+/plugin/target/
+/helper/target/
+*.key
+*.pem
+*.oiplugin
+/helper/dist/*.exe
